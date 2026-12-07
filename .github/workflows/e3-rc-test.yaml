@@ -1,0 +1,113 @@
+# Test of exein-io/analyzer-scan@main (the coming v3) with Analyzer CLI v1.2.0-rc.1 against the Analyzer dev
+# environment. e3-rc-test.env picks the image and the inputs for each run.
+name: e3 rc test
+
+on:
+  push:
+    branches: [e3-rc-test]
+    tags: ['e3-rc-*']
+  pull_request:
+    branches: [e3-rc-test-base]
+
+jobs:
+  cfg:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      image: ${{ steps.cfg.outputs.IMAGE }}
+      timeout: ${{ steps.cfg.outputs.TIMEOUT }}
+      fail_on: ${{ steps.cfg.outputs.FAIL_ON }}
+      object_key: ${{ steps.cfg.outputs.OBJECT_KEY }}
+      issues_only: ${{ steps.cfg.outputs.ISSUES_ONLY }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          grep -E '^[A-Z_]+=' e3-rc-test.env | tee -a "$GITHUB_OUTPUT"
+
+  scan:
+    needs: cfg
+    if: needs.cfg.outputs.issues_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Save the test image
+        env:
+          IMAGE: ${{ needs.cfg.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker save -o image.tar "$IMAGE"
+          ls -l image.tar
+
+      - uses: exein-io/analyzer-scan@main
+        id: gate
+        with:
+          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-url: https://analyzer.exein.dev/api
+          cli-version: v1.2.0-rc.1
+          gate: 'true'
+          object-key: ${{ needs.cfg.outputs.object_key }}
+          scan-type: docker
+          file-path: image.tar
+          fail-on: ${{ needs.cfg.outputs.fail_on }}
+          timeout: ${{ needs.cfg.outputs.timeout }}
+          issue-on-fail: 'true'
+          public-issues: 'true'
+          commit-reports: 'true'
+          public-reports: 'true'
+
+      - name: Outputs
+        if: always()
+        env:
+          OUT: ${{ toJSON(steps.gate.outputs) }}
+        run: echo "$OUT"
+
+      - name: Compare the downloaded CLI with the gateway's .sha256 (independent of the action)
+        if: always()
+        env:
+          ANALYZER_API_KEY: ${{ secrets.ANALYZER_API_KEY }}
+        run: |
+          ls -l /tmp/analyzer-cli/ || true
+          printf 'Authorization: Bearer %s\n' "$ANALYZER_API_KEY" | curl -fsS -H @- \
+            https://analyzer.exein.dev/api/releases/analyzer-cli/v1.2.0-rc.1/analyzer-x86_64-unknown-linux-gnu.sha256 \
+            -o expected.sha256
+          cat expected.sha256
+          echo "$(cut -d' ' -f1 expected.sha256)  /tmp/analyzer-cli/analyzer.tar.gz" | sha256sum -c -
+
+  # The issue with a token that has issues: write only: is the label set, and made when missing?
+  scan-issues-only:
+    needs: cfg
+    if: needs.cfg.outputs.issues_only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      issues: write
+    steps:
+      - name: Save the test image
+        env:
+          IMAGE: ${{ needs.cfg.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker save -o image.tar "$IMAGE"
+
+      - uses: exein-io/analyzer-scan@main
+        with:
+          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-url: https://analyzer.exein.dev/api
+          cli-version: v1.2.0-rc.1
+          gate: 'true'
+          object-key: ${{ needs.cfg.outputs.object_key }}
+          scan-type: docker
+          file-path: image.tar
+          fail-on: ${{ needs.cfg.outputs.fail_on }}
+          timeout: ${{ needs.cfg.outputs.timeout }}
+          issue-on-fail: 'true'
+          issue-label: exein-gate-issues-only
+          public-issues: 'true'
