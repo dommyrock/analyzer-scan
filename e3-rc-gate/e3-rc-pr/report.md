@@ -1,47 +1,29 @@
-# Exein Analyzer gate: failed
+# Exein Analyzer gate: passed
 
 | | |
 |---|---|
-| Result | **Failed** |
+| Result | **Passed** |
 | Rule | `--fail-on fix-now` |
-| Scan | [01a25164-6ea9-7102-b6a8-fedeabfd91ce](https://analyzer.exein.dev/objects/75e79fd8-f25d-11f1-8b90-8f9f6f33755a/scans/01a25164-6ea9-7102-b6a8-fedeabfd91ce) (success) |
+| Scan | [01a25164-729e-70ab-baff-1d6207423668](https://analyzer.exein.dev/objects/75e79fd8-f25d-11f1-8b90-8f9f6f33755a/scans/01a25164-729e-70ab-baff-1d6207423668) (success) |
 | Object | e3-rc-gate |
-| Commit | e3rc-fail-alpine |
-| Fix-now CVEs | 9 |
-| Blocking CVEs at fail-on fix-now | 9 |
-
-## Why the gate failed
-
-- 9 CVEs are fix-now in scan 01a25164-6ea9-7102-b6a8-fedeabfd91ce
-
-## Blocking CVEs at fail-on fix-now
-
-| CVE | Severity | Reachability | Fix now | Components |
-|---|---|---|---|---|
-| CVE-2021-3711 | critical | reachable | yes (EPSS 0.8858) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2018-25032 | high | reachable | yes (EPSS 0.5173) | zlib 1.2.11-r3 |
-| CVE-2021-23840 | high | reachable | yes (EPSS 0.5115) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-3712 | high | reachable | yes (EPSS 0.4808) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2022-0778 | high | reachable | yes (EPSS 0.7319) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-0286 | high | reachable | yes (EPSS 0.6176) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-3449 | medium | reachable | yes (EPSS 0.6354) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-2650 | medium | reachable | yes (EPSS 0.7372) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2024-2511 | medium | reachable | yes (EPSS 0.593) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
+| Commit | e3rc-pass-busybox |
+| Fix-now CVEs | 0 |
+| Blocking CVEs at fail-on fix-now | 0 |
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-07T16:46:26.121289Z.
+Classification settled, checked at 2026-12-07T17:11:23.197336Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
-| critical | 10 | 6 | 0 | 4 |
-| high | 39 | 23 | 1 | 15 |
-| medium | 26 | 23 | 0 | 3 |
-| low | 3 | 3 | 0 | 0 |
+| critical | 3 | 3 | 0 | 0 |
+| high | 10 | 1 | 0 | 9 |
+| medium | 5 | 5 | 0 | 0 |
+| low | 2 | 2 | 0 | 0 |
 | unknown | 0 | 0 | 0 | 0 |
 
 ## Files
 
-- SBOM: 01a25164-6ea9-7102-b6a8-fedeabfd91ce-sbom.json
-- VEX: 01a25164-6ea9-7102-b6a8-fedeabfd91ce-vex.json
-- PDF report: 01a25164-6ea9-7102-b6a8-fedeabfd91ce-report.pdf
+- SBOM: 01a25164-729e-70ab-baff-1d6207423668-sbom.json
+- VEX: 01a25164-729e-70ab-baff-1d6207423668-vex.json
+- PDF report: 01a25164-729e-70ab-baff-1d6207423668-report.pdf
