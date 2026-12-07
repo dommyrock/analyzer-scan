@@ -20,6 +20,7 @@ jobs:
       fail_on: ${{ steps.cfg.outputs.FAIL_ON }}
       object_key: ${{ steps.cfg.outputs.OBJECT_KEY }}
       issues_only: ${{ steps.cfg.outputs.ISSUES_ONLY }}
+      gate_commit: ${{ steps.cfg.outputs.GATE_COMMIT }}
     steps:
       - uses: actions/checkout@v4
       - id: cfg
@@ -39,6 +40,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Save the test image
+        if: needs.cfg.outputs.gate_commit == ''
         env:
           IMAGE: ${{ needs.cfg.outputs.image }}
         run: |
@@ -46,6 +48,8 @@ jobs:
           docker save -o image.tar "$IMAGE"
           ls -l image.tar
 
+      # GATE_COMMIT set: no upload; gate the scan of that commit on object-key, uploaded earlier with the same
+      # rc CLI (dev's CVE classification took over an hour under load, so the gate waits on a settled scan).
       - uses: exein-io/analyzer-scan@main
         id: gate
         with:
@@ -54,8 +58,9 @@ jobs:
           cli-version: v1.2.0-rc.1
           gate: 'true'
           object-key: ${{ needs.cfg.outputs.object_key }}
-          scan-type: docker
-          file-path: image.tar
+          scan-type: ${{ needs.cfg.outputs.gate_commit == '' && 'docker' || '' }}
+          file-path: ${{ needs.cfg.outputs.gate_commit == '' && 'image.tar' || '' }}
+          commit: ${{ needs.cfg.outputs.gate_commit }}
           fail-on: ${{ needs.cfg.outputs.fail_on }}
           timeout: ${{ needs.cfg.outputs.timeout }}
           issue-on-fail: 'true'
