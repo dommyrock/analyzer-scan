@@ -1,4 +1,4 @@
-# Test of exein-io/analyzer-scan@main (the coming v3) with Analyzer CLI v1.2.0-rc.1 against the Analyzer dev
+# Test of exein-io/analyzer-scan@0126cb2 (main after #56, the coming v3) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
 # environment. e3-rc-test.env picks the image and the inputs for each run.
 name: e3 rc test
 
@@ -50,12 +50,12 @@ jobs:
 
       # GATE_COMMIT set: no upload; gate the scan of that commit on object-key, uploaded earlier with the same
       # rc CLI (dev's CVE classification took over an hour under load, so the gate waits on a settled scan).
-      - uses: exein-io/analyzer-scan@main
+      - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
         id: gate
         with:
           api-key: ${{ secrets.ANALYZER_API_KEY }}
           api-url: https://analyzer.exein.dev/api
-          cli-version: v1.2.0-rc.1
+          cli-version: v1.2.0-rc.2
           gate: 'true'
           object-key: ${{ needs.cfg.outputs.object_key }}
           scan-type: ${{ needs.cfg.outputs.gate_commit == '' && 'docker' || '' }}
@@ -74,17 +74,25 @@ jobs:
           OUT: ${{ toJSON(steps.gate.outputs) }}
         run: echo "$OUT"
 
-      - name: Compare the downloaded CLI with the gateway's .sha256 (independent of the action)
+      - name: Check the CLI against the gateway's .sha256 (independent of the action)
         if: always()
         env:
           ANALYZER_API_KEY: ${{ secrets.ANALYZER_API_KEY }}
+          BASE: https://analyzer.exein.dev/api/releases/analyzer-cli/v1.2.0-rc.2
         run: |
-          ls -l /tmp/analyzer-cli/ || true
-          printf 'Authorization: Bearer %s\n' "$ANALYZER_API_KEY" | curl -fsS -H @- \
-            https://analyzer.exein.dev/api/releases/analyzer-cli/v1.2.0-rc.1/analyzer-x86_64-unknown-linux-gnu.sha256 \
-            -o expected.sha256
-          cat expected.sha256
-          echo "$(cut -d' ' -f1 expected.sha256)  /tmp/analyzer-cli/analyzer.tar.gz" | sha256sum -c -
+          set -eu
+          mkdir -p cli-check && cd cli-check
+          for f in analyzer-x86_64-unknown-linux-gnu.tar.gz analyzer-x86_64-unknown-linux-gnu.sha256; do
+            printf 'Authorization: Bearer %s\n' "$ANALYZER_API_KEY" | curl -fsS -H @- "$BASE/$f" -o "$f"
+          done
+          cat analyzer-x86_64-unknown-linux-gnu.sha256
+          echo "$(cut -d' ' -f1 analyzer-x86_64-unknown-linux-gnu.sha256)  analyzer-x86_64-unknown-linux-gnu.tar.gz" | sha256sum -c -
+          tar xzf analyzer-x86_64-unknown-linux-gnu.tar.gz
+          ./analyzer --version
+          # The action extracts the archive into $RUNNER_TEMP/analyzer-cli-*/ and deletes the archive: compare binaries.
+          ls -l "$RUNNER_TEMP"/analyzer-cli-*/
+          sha256sum analyzer "$RUNNER_TEMP"/analyzer-cli-*/analyzer
+          [ "$(sha256sum < analyzer)" = "$(sha256sum < "$(ls "$RUNNER_TEMP"/analyzer-cli-*/analyzer | head -1)")" ] && echo "installed binary matches the checked archive"
 
   # The issue with a token that has issues: write only: is the label set, and made when missing?
   scan-issues-only:
@@ -102,11 +110,11 @@ jobs:
           docker pull "$IMAGE"
           docker save -o image.tar "$IMAGE"
 
-      - uses: exein-io/analyzer-scan@main
+      - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
         with:
           api-key: ${{ secrets.ANALYZER_API_KEY }}
           api-url: https://analyzer.exein.dev/api
-          cli-version: v1.2.0-rc.1
+          cli-version: v1.2.0-rc.2
           gate: 'true'
           object-key: ${{ needs.cfg.outputs.object_key }}
           scan-type: docker
