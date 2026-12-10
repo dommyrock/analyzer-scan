@@ -1,5 +1,5 @@
 # Test of exein-io/analyzer-scan@0126cb2 (main after #56, the coming v3) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
-# environment. e3-rc-test.env picks the image and the inputs for each run.
+# environment, or stage with TARGET=stage. e3-rc-test.env picks the image and the inputs for each run.
 name: e3 rc test
 
 on:
@@ -21,6 +21,7 @@ jobs:
       object_key: ${{ steps.cfg.outputs.OBJECT_KEY }}
       issues_only: ${{ steps.cfg.outputs.ISSUES_ONLY }}
       gate_commit: ${{ steps.cfg.outputs.GATE_COMMIT }}
+      target: ${{ steps.cfg.outputs.TARGET }}
     steps:
       - uses: actions/checkout@v4
       - id: cfg
@@ -53,8 +54,8 @@ jobs:
       - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
         id: gate
         with:
-          api-key: ${{ secrets.ANALYZER_API_KEY }}
-          api-url: https://analyzer.exein.dev/api
+          api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
           cli-version: v1.2.0-rc.2
           gate: 'true'
           object-key: ${{ needs.cfg.outputs.object_key }}
@@ -77,8 +78,8 @@ jobs:
       - name: Check the CLI against the gateway's .sha256 (independent of the action)
         if: always()
         env:
-          ANALYZER_API_KEY: ${{ secrets.ANALYZER_API_KEY }}
-          BASE: https://analyzer.exein.dev/api/releases/analyzer-cli/v1.2.0-rc.2
+          ANALYZER_API_KEY: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          BASE: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}/releases/analyzer-cli/v1.2.0-rc.2
         run: |
           set -eu
           mkdir -p cli-check && cd cli-check
@@ -112,8 +113,8 @@ jobs:
 
       - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
         with:
-          api-key: ${{ secrets.ANALYZER_API_KEY }}
-          api-url: https://analyzer.exein.dev/api
+          api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
           cli-version: v1.2.0-rc.2
           gate: 'true'
           object-key: ${{ needs.cfg.outputs.object_key }}
