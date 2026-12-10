@@ -1,4 +1,4 @@
-# Test of exein-io/analyzer-scan@4f26e1e (PR #58: Blocks column, why the gate failed, blocking CVEs) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
+# Test of exein-io/analyzer-scan@d9c9cbd (PR #58: CVE lists after the counts, capped, within GitHub's limits) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
 # environment, or stage with TARGET=stage. e3-rc-test.env picks the image and the inputs for each run.
 name: e3 rc test
 
@@ -51,7 +51,7 @@ jobs:
 
       # GATE_COMMIT set: no upload; gate the scan of that commit on object-key, uploaded earlier with the same
       # rc CLI (dev's CVE classification took over an hour under load, so the gate waits on a settled scan).
-      - uses: exein-io/analyzer-scan@4f26e1e41f09cfce17382d17f1d94b28fccdca23
+      - uses: exein-io/analyzer-scan@d9c9cbdcdb2b1ec348238402e68f1f226edf67cd
         id: gate
         with:
           api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
@@ -111,7 +111,7 @@ jobs:
           docker pull "$IMAGE"
           docker save -o image.tar "$IMAGE"
 
-      - uses: exein-io/analyzer-scan@4f26e1e41f09cfce17382d17f1d94b28fccdca23
+      - uses: exein-io/analyzer-scan@d9c9cbdcdb2b1ec348238402e68f1f226edf67cd
         with:
           api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
           api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
