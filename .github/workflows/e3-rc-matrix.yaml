@@ -1,23 +1,47 @@
 # The gate's rule combinations through exein-io/analyzer-scan@0126cb2 (the coming v3) with Analyzer CLI v1.2.0-rc.2
-# against the Analyzer dev environment. Each case runs the action with continue-on-error, then checks the result.
+# against the Analyzer dev environment, or stage when dispatched with target: stage. Each case runs the action with continue-on-error, then checks the result.
 # No issues, reports or PR comments: only the decision is under test.
 name: e3 rc matrix
 
 on:
-  push:
-    branches: [e3-rc-matrix]
   workflow_dispatch:
+    inputs:
+      target:
+        description: Analyzer environment
+        type: choice
+        options: [dev, stage]
+        default: dev
+      preflight-only:
+        description: Only check the key, scan nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
   CLI: v1.2.0-rc.2
-  API: https://analyzer.exein.dev/api
+  API: ${{ inputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
 
 jobs:
+  # The key is set and the environment takes it, before any scan.
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KEY: ${{ inputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+        run: |
+          echo "target ${{ inputs.target || 'dev' }}, API $API"
+          [ -n "$KEY" ] || { echo "::error::the API key secret for this target is empty"; exit 1; }
+          echo "key length ${#KEY}"
+          code=$(printf 'Authorization: Bearer %s\n' "$KEY" | curl -sS -o /dev/null -w '%{http_code}' -H @- "$API/releases/analyzer-cli/$CLI/analyzer-x86_64-unknown-linux-gnu.sha256")
+          echo "CLI checksum download: HTTP $code"
+          [ "$code" = 200 ] || { echo "::error::the API refused the key or lacks CLI $CLI (HTTP $code)"; exit 1; }
+
   rules:
     name: ${{ matrix.case }}
+    needs: preflight
+    if: ${{ !inputs.preflight-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -56,7 +80,7 @@ jobs:
         id: gate
         continue-on-error: true
         with:
-          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-key: ${{ inputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
           api-url: ${{ env.API }}
           cli-version: ${{ env.CLI }}
           gate: 'true'
@@ -76,6 +100,8 @@ jobs:
 
   base:
     name: 5/6 base scan, busybox (fail-on none)
+    needs: preflight
+    if: ${{ !inputs.preflight-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     outputs:
@@ -86,7 +112,7 @@ jobs:
       - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
         id: gate
         with:
-          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-key: ${{ inputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
           api-url: ${{ env.API }}
           cli-version: ${{ env.CLI }}
           gate: 'true'
@@ -127,7 +153,7 @@ jobs:
         id: gate
         continue-on-error: true
         with:
-          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-key: ${{ inputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
           api-url: ${{ env.API }}
           cli-version: ${{ env.CLI }}
           gate: 'true'
