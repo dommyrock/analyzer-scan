@@ -1,47 +1,29 @@
-# Exein Analyzer gate: failed
+# Exein Analyzer gate: passed
 
 | | |
 |---|---|
-| Result | **Failed** |
+| Result | **Passed** |
 | Rule | `--fail-on fix-now` |
-| Scan | [01a2609b-a743-7485-869b-a4af8aaa2040](https://analyzer.exein.live/objects/a41d7f1a-f485-11f1-8ee0-abd926af3032/scans/01a2609b-a743-7485-869b-a4af8aaa2040) (success) |
-| Commit | 089707baa2c2b015b3d886545f69e2373f110e92 |
+| Scan | [01a260a1-0ccd-7479-99b5-b643328f53ec](https://analyzer.exein.live/objects/a41d7f1a-f485-11f1-8ee0-abd926af3032/scans/01a260a1-0ccd-7479-99b5-b643328f53ec) (success) |
+| Commit | 6e4144f1a45540d867397c16a11b3adf941cd42b |
 | Label | e3-rc-test |
-| Fix-now CVEs | 9 |
-| Blocking CVEs at fail-on fix-now | 9 |
-
-## Why the gate failed
-
-- 9 CVEs are fix-now in scan 01a2609b-a743-7485-869b-a4af8aaa2040
-
-## Blocking CVEs at fail-on fix-now
-
-| CVE | Severity | Reachability | Fix now | Components |
-|---|---|---|---|---|
-| CVE-2021-3711 | critical | reachable | yes (EPSS 0.8858) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2018-25032 | high | reachable | yes (EPSS 0.5173) | zlib 1.2.11-r3 |
-| CVE-2021-23840 | high | reachable | yes (EPSS 0.5115) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-3712 | high | reachable | yes (EPSS 0.4808) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2022-0778 | high | reachable | yes (EPSS 0.7319) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-0286 | high | reachable | yes (EPSS 0.5985) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-3449 | medium | reachable | yes (EPSS 0.6354) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-2650 | medium | reachable | yes (EPSS 0.7372) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2024-2511 | medium | reachable | yes (EPSS 0.593) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
+| Fix-now CVEs | 0 |
+| Blocking CVEs at fail-on fix-now | 0 |
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-10T15:40:58.240714Z.
+Classification settled, checked at 2026-12-10T15:46:58.533955Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
-| critical | 10 | 6 | 0 | 4 |
-| high | 39 | 23 | 1 | 15 |
-| medium | 26 | 23 | 0 | 3 |
-| low | 3 | 3 | 0 | 0 |
+| critical | 3 | 3 | 0 | 0 |
+| high | 10 | 1 | 0 | 9 |
+| medium | 5 | 5 | 0 | 0 |
+| low | 2 | 2 | 0 | 0 |
 | unknown | 0 | 0 | 0 | 0 |
 
 ## Files
 
-- SBOM: 01a2609b-a743-7485-869b-a4af8aaa2040-sbom.json
-- VEX: 01a2609b-a743-7485-869b-a4af8aaa2040-vex.json
-- PDF report: 01a2609b-a743-7485-869b-a4af8aaa2040-report.pdf
+- SBOM: 01a260a1-0ccd-7479-99b5-b643328f53ec-sbom.json
+- VEX: 01a260a1-0ccd-7479-99b5-b643328f53ec-vex.json
+- PDF report: 01a260a1-0ccd-7479-99b5-b643328f53ec-report.pdf
