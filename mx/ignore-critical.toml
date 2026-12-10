@@ -1,0 +1,24 @@
+# Case 3: a severity rule from the file, with busybox 1.33.1's three critical CVEs ignored until a date.
+version = 1
+
+[gate]
+timeout = "40m"
+
+[gate.cve]
+fail-on = "critical"
+
+[[gate.cve.ignore]]
+id = "CVE-2021-42377"
+reason = "e3 rc.2 matrix test: accepted risk"
+expires = 2027-01-31
+components = ["busybox"]
+
+[[gate.cve.ignore]]
+id = "CVE-2022-48174"
+reason = "e3 rc.2 matrix test: accepted risk"
+expires = 2027-01-31
+
+[[gate.cve.ignore]]
+id = "CVE-2026-136411"
+reason = "e3 rc.2 matrix test: accepted risk"
+expires = 2027-01-31

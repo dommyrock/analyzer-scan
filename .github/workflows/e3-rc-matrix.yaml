@@ -1,0 +1,148 @@
+# The gate's rule combinations through exein-io/analyzer-scan@0126cb2 (the coming v3) with Analyzer CLI v1.2.0-rc.2
+# against the Analyzer dev environment. Each case runs the action with continue-on-error, then checks the result.
+# No issues, reports or PR comments: only the decision is under test.
+name: e3 rc matrix
+
+on:
+  push:
+    branches: [e3-rc-matrix]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CLI: v1.2.0-rc.2
+  API: https://analyzer.exein.dev/api
+
+jobs:
+  rules:
+    name: ${{ matrix.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: 1 fail-on critical, busybox (expect fail)
+            image: busybox:1.33.1
+            object: e3rc2-mx-critical
+            fail-on: critical
+            config: ''
+            expect: fail
+          - case: 2 fail-on none, alpine 3.12 (expect pass)
+            image: alpine:3.12.0
+            object: e3rc2-mx-none
+            fail-on: none
+            config: ''
+            expect: pass
+          - case: 3 config critical + ignore list, busybox (expect pass)
+            image: busybox:1.33.1
+            object: e3rc2-mx-cfg-ignore
+            fail-on: ''
+            config: mx/ignore-critical.toml
+            expect: pass
+          - case: 4 config fix-now + ignore list, alpine 3.12 (expect fail, list skipped)
+            image: alpine:3.12.0
+            object: e3rc2-mx-cfg-fixnow
+            fail-on: ''
+            config: mx/fixnow-with-ignore.toml
+            expect: fail
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save the test image
+        run: docker pull "${{ matrix.image }}" && docker save -o image.tar "${{ matrix.image }}"
+      - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
+        id: gate
+        continue-on-error: true
+        with:
+          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-url: ${{ env.API }}
+          cli-version: ${{ env.CLI }}
+          gate: 'true'
+          object-key: ${{ matrix.object }}
+          scan-type: docker
+          file-path: image.tar
+          fail-on: ${{ matrix.fail-on }}
+          config: ${{ matrix.config }}
+          pr-comment: 'false'
+      - name: Check the decision
+        env:
+          CASE: ${{ matrix.case }}
+          EXPECT: ${{ matrix.expect }}
+          OUTCOME: ${{ steps.gate.outcome }}
+          OUT: ${{ toJSON(steps.gate.outputs) }}
+        run: bash mx/check.sh
+
+  base:
+    name: 5/6 base scan, busybox (fail-on none)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      scan-id: ${{ steps.gate.outputs.scan-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker pull busybox:1.33.1 && docker save -o image.tar busybox:1.33.1
+      - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
+        id: gate
+        with:
+          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-url: ${{ env.API }}
+          cli-version: ${{ env.CLI }}
+          gate: 'true'
+          object-key: e3rc2-mx-new
+          scan-type: docker
+          file-path: image.tar
+          fail-on: none
+          pr-comment: 'false'
+
+  new:
+    name: ${{ matrix.case }}
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - case: 5 fail-on-new high vs busybox base, alpine 3.12 (expect fail)
+            build: alpine
+            expect: fail
+          - case: 6 fail-on-new high vs busybox base, busybox plus one file (expect pass, 0 new)
+            build: busybox
+            expect: pass
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the test image
+        run: |
+          if [ "${{ matrix.build }}" = alpine ]; then
+            docker pull alpine:3.12.0 && docker save -o image.tar alpine:3.12.0
+          else
+            # Same packages as the base, another digest: the upload is a new scan, not the base reused.
+            printf 'FROM busybox:1.33.1\nRUN echo e3-rc-matrix-${{ github.run_id }} > /e3-rc-matrix\n' > Dockerfile.mx
+            docker build -q -t e3-rc-matrix:busybox -f Dockerfile.mx .
+            docker save -o image.tar e3-rc-matrix:busybox
+          fi
+      - uses: exein-io/analyzer-scan@0126cb2ca63034c20161964b4fc92851549b7381
+        id: gate
+        continue-on-error: true
+        with:
+          api-key: ${{ secrets.ANALYZER_API_KEY }}
+          api-url: ${{ env.API }}
+          cli-version: ${{ env.CLI }}
+          gate: 'true'
+          object-key: e3rc2-mx-new
+          scan-type: docker
+          file-path: image.tar
+          fail-on: none
+          fail-on-new: high
+          base-scan: ${{ needs.base.outputs.scan-id }}
+          pr-comment: 'false'
+      - name: Check the decision
+        env:
+          CASE: ${{ matrix.case }}
+          EXPECT: ${{ matrix.expect }}
+          OUTCOME: ${{ steps.gate.outcome }}
+          OUT: ${{ toJSON(steps.gate.outputs) }}
+          BASE: ${{ needs.base.outputs.scan-id }}
+        run: bash mx/check.sh

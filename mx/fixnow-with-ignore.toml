@@ -1,0 +1,10 @@
+# Case 4: fix-now from the file. An ignore list does not apply under fix-now: the gate warns that it skipped it.
+version = 1
+
+[gate.cve]
+fail-on = "fix-now"
+
+[[gate.cve.ignore]]
+id = "CVE-2021-42377"
+reason = "e3 rc.2 matrix test: must be skipped under fix-now"
+expires = 2027-01-31
