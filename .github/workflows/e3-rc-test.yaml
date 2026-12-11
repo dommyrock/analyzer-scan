@@ -1,0 +1,130 @@
+# Test of exein-io/analyzer-scan@7447a25 (PR #58: CVE lists only in a private repository or with public-cve-list) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
+# environment, or stage with TARGET=stage. e3-rc-test.env picks the image and the inputs for each run.
+name: e3 rc test
+
+on:
+  push:
+    branches: [e3-rc-test]
+    tags: ['e3-rc-*']
+  pull_request:
+    branches: [e3-rc-test-base]
+
+jobs:
+  cfg:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      image: ${{ steps.cfg.outputs.IMAGE }}
+      timeout: ${{ steps.cfg.outputs.TIMEOUT }}
+      fail_on: ${{ steps.cfg.outputs.FAIL_ON }}
+      object_key: ${{ steps.cfg.outputs.OBJECT_KEY }}
+      issues_only: ${{ steps.cfg.outputs.ISSUES_ONLY }}
+      gate_commit: ${{ steps.cfg.outputs.GATE_COMMIT }}
+      target: ${{ steps.cfg.outputs.TARGET }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          grep -E '^[A-Z_]+=' e3-rc-test.env | tee -a "$GITHUB_OUTPUT"
+
+  scan:
+    needs: cfg
+    if: needs.cfg.outputs.issues_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Save the test image
+        if: needs.cfg.outputs.gate_commit == ''
+        env:
+          IMAGE: ${{ needs.cfg.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker save -o image.tar "$IMAGE"
+          ls -l image.tar
+
+      # GATE_COMMIT set: no upload; gate the scan of that commit on object-key, uploaded earlier with the same
+      # rc CLI (dev's CVE classification took over an hour under load, so the gate waits on a settled scan).
+      - uses: exein-io/analyzer-scan@7447a25ff53da90e19f41dbe48697f0e88de833a
+        id: gate
+        with:
+          api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
+          cli-version: v1.2.0-rc.2
+          gate: 'true'
+          object-key: ${{ needs.cfg.outputs.object_key }}
+          scan-type: ${{ needs.cfg.outputs.gate_commit == '' && 'docker' || '' }}
+          file-path: ${{ needs.cfg.outputs.gate_commit == '' && 'image.tar' || '' }}
+          commit: ${{ needs.cfg.outputs.gate_commit }}
+          fail-on: ${{ needs.cfg.outputs.fail_on }}
+          timeout: ${{ needs.cfg.outputs.timeout }}
+          issue-on-fail: 'true'
+          public-issues: 'true'
+          commit-reports: 'true'
+          public-reports: 'true'
+          # This fork is public: the push run opts in and lists the CVEs, the pull request run doesn't and shows
+          # only the counts, the scan link and the held-back line.
+          public-cve-list: ${{ github.event_name == 'push' }}
+
+      - name: Outputs
+        if: always()
+        env:
+          OUT: ${{ toJSON(steps.gate.outputs) }}
+        run: echo "$OUT"
+
+      - name: Check the CLI against the gateway's .sha256 (independent of the action)
+        if: always()
+        env:
+          ANALYZER_API_KEY: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          BASE: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}/releases/analyzer-cli/v1.2.0-rc.2
+        run: |
+          set -eu
+          mkdir -p cli-check && cd cli-check
+          for f in analyzer-x86_64-unknown-linux-gnu.tar.gz analyzer-x86_64-unknown-linux-gnu.sha256; do
+            printf 'Authorization: Bearer %s\n' "$ANALYZER_API_KEY" | curl -fsS -H @- "$BASE/$f" -o "$f"
+          done
+          cat analyzer-x86_64-unknown-linux-gnu.sha256
+          echo "$(cut -d' ' -f1 analyzer-x86_64-unknown-linux-gnu.sha256)  analyzer-x86_64-unknown-linux-gnu.tar.gz" | sha256sum -c -
+          tar xzf analyzer-x86_64-unknown-linux-gnu.tar.gz
+          ./analyzer --version
+          # The action extracts the archive into $RUNNER_TEMP/analyzer-cli-*/ and deletes the archive: compare binaries.
+          ls -l "$RUNNER_TEMP"/analyzer-cli-*/
+          sha256sum analyzer "$RUNNER_TEMP"/analyzer-cli-*/analyzer
+          [ "$(sha256sum < analyzer)" = "$(sha256sum < "$(ls "$RUNNER_TEMP"/analyzer-cli-*/analyzer | head -1)")" ] && echo "installed binary matches the checked archive"
+
+  # The issue with a token that has issues: write only: is the label set, and made when missing?
+  scan-issues-only:
+    needs: cfg
+    if: needs.cfg.outputs.issues_only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      issues: write
+    steps:
+      - name: Save the test image
+        env:
+          IMAGE: ${{ needs.cfg.outputs.image }}
+        run: |
+          docker pull "$IMAGE"
+          docker save -o image.tar "$IMAGE"
+
+      - uses: exein-io/analyzer-scan@7447a25ff53da90e19f41dbe48697f0e88de833a
+        with:
+          api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
+          api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
+          cli-version: v1.2.0-rc.2
+          gate: 'true'
+          object-key: ${{ needs.cfg.outputs.object_key }}
+          scan-type: docker
+          file-path: image.tar
+          fail-on: ${{ needs.cfg.outputs.fail_on }}
+          timeout: ${{ needs.cfg.outputs.timeout }}
+          issue-on-fail: 'true'
+          issue-label: exein-gate-issues-only
+          public-issues: 'true'
