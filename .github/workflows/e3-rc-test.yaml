@@ -1,4 +1,4 @@
-# Test of exein-io/analyzer-scan@d9c9cbd (PR #58: CVE lists after the counts, capped, within GitHub's limits) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
+# Test of exein-io/analyzer-scan@ce9d616 (PR #58: CVE lists only in a private repository or with public-cve-list) with Analyzer CLI v1.2.0-rc.2 against the Analyzer dev
 # environment, or stage with TARGET=stage. e3-rc-test.env picks the image and the inputs for each run.
 name: e3 rc test
 
@@ -51,7 +51,7 @@ jobs:
 
       # GATE_COMMIT set: no upload; gate the scan of that commit on object-key, uploaded earlier with the same
       # rc CLI (dev's CVE classification took over an hour under load, so the gate waits on a settled scan).
-      - uses: exein-io/analyzer-scan@d9c9cbdcdb2b1ec348238402e68f1f226edf67cd
+      - uses: exein-io/analyzer-scan@ce9d6162f739c955d2ac1ba434561635f323fb4f
         id: gate
         with:
           api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
@@ -68,6 +68,9 @@ jobs:
           public-issues: 'true'
           commit-reports: 'true'
           public-reports: 'true'
+          # This fork is public: the push run opts in and lists the CVEs, the pull request run doesn't and shows
+          # only the counts, the scan link and the held-back line.
+          public-cve-list: ${{ github.event_name == 'push' }}
 
       - name: Outputs
         if: always()
@@ -111,7 +114,7 @@ jobs:
           docker pull "$IMAGE"
           docker save -o image.tar "$IMAGE"
 
-      - uses: exein-io/analyzer-scan@d9c9cbdcdb2b1ec348238402e68f1f226edf67cd
+      - uses: exein-io/analyzer-scan@ce9d6162f739c955d2ac1ba434561635f323fb4f
         with:
           api-key: ${{ needs.cfg.outputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
           api-url: ${{ needs.cfg.outputs.target == 'stage' && 'https://analyzer.exein.live/api' || 'https://analyzer.exein.dev/api' }}
