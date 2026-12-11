@@ -4,15 +4,15 @@
 |---|---|
 | Result | **Failed** |
 | Rule | `--fail-on fix-now` |
-| Scan | [01a26479-f290-7567-b1c5-5c7435140076](https://analyzer.exein.live/objects/a41d7f1a-f485-11f1-8ee0-abd926af3032/scans/01a26479-f290-7567-b1c5-5c7435140076) (success) |
-| Commit | 5c3c5689d3f27397d871b914be45b5300970c208 |
+| Scan | [01a2647d-cff7-7212-8f3a-e5bc0329cbc8](https://analyzer.exein.live/objects/a41d7f1a-f485-11f1-8ee0-abd926af3032/scans/01a2647d-cff7-7212-8f3a-e5bc0329cbc8) (success) |
+| Commit | 2b5395b18a43552d30502f276db2b1e3416802ba |
 | Label | e3-rc-test |
 | Fix-now CVEs | 9 |
 | Blocking CVEs at fail-on fix-now | 9 |
 
 ## Why the gate failed
 
-- 9 CVEs are fix-now in scan 01a26479-f290-7567-b1c5-5c7435140076
+- 9 CVEs are fix-now in scan 01a2647d-cff7-7212-8f3a-e5bc0329cbc8
 
 ## Blocking CVEs at fail-on fix-now
 
@@ -30,7 +30,7 @@
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-11T09:42:42.233928Z.
+Classification settled, checked at 2026-12-11T09:46:42.259333Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
@@ -42,6 +42,6 @@ Classification settled, checked at 2026-12-11T09:42:42.233928Z.
 
 ## Files
 
-- SBOM: 01a26479-f290-7567-b1c5-5c7435140076-sbom.json
-- VEX: 01a26479-f290-7567-b1c5-5c7435140076-vex.json
-- PDF report: 01a26479-f290-7567-b1c5-5c7435140076-report.pdf
+- SBOM: 01a2647d-cff7-7212-8f3a-e5bc0329cbc8-sbom.json
+- VEX: 01a2647d-cff7-7212-8f3a-e5bc0329cbc8-vex.json
+- PDF report: 01a2647d-cff7-7212-8f3a-e5bc0329cbc8-report.pdf
