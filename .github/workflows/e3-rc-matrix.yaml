@@ -1,4 +1,4 @@
-# The gate's rule combinations through exein-io/analyzer-scan@ce9d616 (PR #58: CVE lists only in a private repository or with public-cve-list) with Analyzer CLI v1.2.0-rc.2
+# The gate's rule combinations through exein-io/analyzer-scan@7447a25 (PR #58: CVE lists only in a private repository or with public-cve-list) with Analyzer CLI v1.2.0-rc.2
 # against the Analyzer dev environment, or stage when dispatched with target: stage. Each case runs the action with continue-on-error, then checks the result.
 # No issues, reports or PR comments: only the decision is under test.
 name: e3 rc matrix
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Save the test image
         run: docker pull "${{ matrix.image }}" && docker save -o image.tar "${{ matrix.image }}"
-      - uses: exein-io/analyzer-scan@ce9d6162f739c955d2ac1ba434561635f323fb4f
+      - uses: exein-io/analyzer-scan@7447a25ff53da90e19f41dbe48697f0e88de833a
         id: gate
         continue-on-error: true
         with:
@@ -109,7 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker pull busybox:1.33.1 && docker save -o image.tar busybox:1.33.1
-      - uses: exein-io/analyzer-scan@ce9d6162f739c955d2ac1ba434561635f323fb4f
+      - uses: exein-io/analyzer-scan@7447a25ff53da90e19f41dbe48697f0e88de833a
         id: gate
         with:
           api-key: ${{ inputs.target == 'stage' && secrets.ANALYZER_API_KEY_STAGE || secrets.ANALYZER_API_KEY }}
@@ -149,7 +149,7 @@ jobs:
             docker build -q -t e3-rc-matrix:busybox -f Dockerfile.mx .
             docker save -o image.tar e3-rc-matrix:busybox
           fi
-      - uses: exein-io/analyzer-scan@ce9d6162f739c955d2ac1ba434561635f323fb4f
+      - uses: exein-io/analyzer-scan@7447a25ff53da90e19f41dbe48697f0e88de833a
         id: gate
         continue-on-error: true
         with:
