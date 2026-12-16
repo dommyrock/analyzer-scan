@@ -68,9 +68,9 @@ jobs:
           public-issues: 'true'
           commit-reports: 'true'
           public-reports: 'true'
-          # This fork is public: the push run opts in and lists the CVEs, the pull request run doesn't and shows
-          # only the counts, the scan link and the held-back line.
-          public-cve-list: ${{ github.event_name == 'push' }}
+          # This fork is public; the pull request run lists the CVEs too, so the comment linked from
+          # exein-io/roadmap#947 shows its CVE table.
+          public-cve-list: 'true'
 
       - name: Outputs
         if: always()
