@@ -4,8 +4,8 @@
 |---|---|
 | Result | **Failed** |
 | Rule | `--fail-on high` |
-| Scan | [01a27eb8-60d0-756e-ac81-ec378ad07900](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27eb8-60d0-756e-ac81-ec378ad07900) (success) |
-| Commit | dc1b34df8d4e1b3b7d2c8162aab81695861adaaf |
+| Scan | [01a27ebb-54a6-70ba-80a4-d79bd5b66522](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27ebb-54a6-70ba-80a4-d79bd5b66522) (success) |
+| Commit | 08483e2a012d558821bd7a159cd35500df02349d |
 | Label | e3rc2-stage-pr |
 | Fix-now CVEs | 9 |
 | Blocking CVEs at fail-on high | 47 (48 before the ignore list) |
@@ -13,7 +13,7 @@
 
 ## Why the gate failed
 
-- 47 CVEs are reachable or unresolved at fail-on high or above in scan 01a27eb8-60d0-756e-ac81-ec378ad07900
+- 47 CVEs are reachable or unresolved at fail-on high or above in scan 01a27ebb-54a6-70ba-80a4-d79bd5b66522
 
 ## Blocking CVEs at fail-on high
 
@@ -75,7 +75,7 @@
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-16T12:00:38.673442Z.
+Classification settled, checked at 2026-12-16T12:03:38.535983Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
@@ -87,6 +87,6 @@ Classification settled, checked at 2026-12-16T12:00:38.673442Z.
 
 ## Files
 
-- SBOM: 01a27eb8-60d0-756e-ac81-ec378ad07900-sbom.json
-- VEX: 01a27eb8-60d0-756e-ac81-ec378ad07900-vex.json
-- PDF report: 01a27eb8-60d0-756e-ac81-ec378ad07900-report.pdf
+- SBOM: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-sbom.json
+- VEX: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-vex.json
+- PDF report: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-report.pdf
