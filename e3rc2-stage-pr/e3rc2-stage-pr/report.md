@@ -3,79 +3,34 @@
 | | |
 |---|---|
 | Result | **Failed** |
-| Rule | `--fail-on high` |
-| Scan | [01a27ebb-54a6-70ba-80a4-d79bd5b66522](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27ebb-54a6-70ba-80a4-d79bd5b66522) (success) |
-| Commit | 08483e2a012d558821bd7a159cd35500df02349d |
+| Rule | `--fail-on fix-now` |
+| Scan | [01a27ec0-e41a-708a-b903-700ef2ee589d](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27ec0-e41a-708a-b903-700ef2ee589d) (success) |
+| Commit | fa5c2bdb43e43d90624e9c7bf26e327fe01c9cd8 |
 | Label | e3rc2-stage-pr |
 | Fix-now CVEs | 9 |
-| Blocking CVEs at fail-on high | 47 (48 before the ignore list) |
-| CI config file | exein-ci-config.toml (sha256 9561da8e7585) |
+| Blocking CVEs at fail-on fix-now | 9 |
 
 ## Why the gate failed
 
-- 47 CVEs are reachable or unresolved at fail-on high or above in scan 01a27ebb-54a6-70ba-80a4-d79bd5b66522
+- 9 CVEs are fix-now in scan 01a27ec0-e41a-708a-b903-700ef2ee589d
 
-## Blocking CVEs at fail-on high
+## Blocking CVEs at fail-on fix-now
 
 | CVE | Severity | Reachability | Fix now | Components |
 |---|---|---|---|---|
 | CVE-2021-3711 | critical | reachable | yes (EPSS 0.8858) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2022-37434 | critical | reachable | no | zlib 1.2.11-r3 |
-| CVE-2022-48174 | critical | reachable | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2024-4741 | critical | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2024-5535 | critical | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2025-9230 | critical | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-36159 | critical | unresolved | no | apk-tools 2.10.5-r1 |
-| CVE-2022-1292 | critical | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2022-2068 | critical | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-45853 | critical | unresolved | no | zlib 1.2.11-r3 |
+| CVE-2018-25032 | high | reachable | yes (EPSS 0.5173) | zlib 1.2.11-r3 |
 | CVE-2021-23840 | high | reachable | yes (EPSS 0.5115) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
 | CVE-2021-3712 | high | reachable | yes (EPSS 0.478) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
 | CVE-2022-0778 | high | reachable | yes (EPSS 0.7319) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
 | CVE-2023-0286 | high | reachable | yes (EPSS 0.5985) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-30139 | high | reachable | no | apk-tools 2.10.5-r1 |
-| CVE-2022-28391 | high | reachable | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2022-4450 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-0215 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-0464 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2025-26519 | high | reachable | no | musl 1.1.24-r8, musl-utils 1.1.24-r8 |
-| CVE-2025-69419 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2025-69420 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2025-69421 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-28387 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-28388 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-28389 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-28390 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-34180 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-45447 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-54874 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-7383 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-84782 | high | reachable | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2021-28831 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42378 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42379 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42380 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42381 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42382 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42383 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42384 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42385 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2021-42386 | high | unresolved | no | busybox 1.31.1-r16, ssl\_client 1.31.1-r16 |
-| CVE-2022-2097 | high | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2023-4807 | high | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2024-9143 | high | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-| CVE-2026-22184 | high | unresolved | no | zlib 1.2.11-r3 |
-| CVE-2026-9076 | high | unresolved | no | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
-
-## Ignored by the CI config file
-
-| CVE | Rule | Until | Reason |
-|---|---|---|---|
-| CVE-2018-25032 | fail-on | 2027-06-30 | zlib deflate with Z\_FIXED is not used by this image. Test entry for roadmap#​947 |
+| CVE-2021-3449 | medium | reachable | yes (EPSS 0.6354) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
+| CVE-2023-2650 | medium | reachable | yes (EPSS 0.7372) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
+| CVE-2024-2511 | medium | reachable | yes (EPSS 0.593) | libcrypto1.1 1.1.1g-r0, libssl1.1 1.1.1g-r0 |
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-16T12:03:38.535983Z.
+Classification settled, checked at 2026-12-16T12:10:08.381251Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
@@ -87,6 +42,6 @@ Classification settled, checked at 2026-12-16T12:03:38.535983Z.
 
 ## Files
 
-- SBOM: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-sbom.json
-- VEX: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-vex.json
-- PDF report: 01a27ebb-54a6-70ba-80a4-d79bd5b66522-report.pdf
+- SBOM: 01a27ec0-e41a-708a-b903-700ef2ee589d-sbom.json
+- VEX: 01a27ec0-e41a-708a-b903-700ef2ee589d-vex.json
+- PDF report: 01a27ec0-e41a-708a-b903-700ef2ee589d-report.pdf
