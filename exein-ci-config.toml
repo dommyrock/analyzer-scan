@@ -1,0 +1,11 @@
+#:schema https://raw.githubusercontent.com/exein-io/analyzer-scan/v3/schema/exein-ci-config.v1.json
+# Test config for the e3 rc test: one ignored CVE, to show the ignore list in the gate comment (roadmap#947).
+version = 1
+
+[[gate.cve.ignore]]
+id = "CVE-2018-25032"
+reason = "zlib deflate with Z_FIXED is not used by this image. Test entry for roadmap#947"
+expires = 2027-06-30
+
+[report]
+markdown = "analyzer-evidence/report.md"
