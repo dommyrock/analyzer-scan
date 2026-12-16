@@ -4,15 +4,15 @@
 |---|---|
 | Result | **Passed** |
 | Rule | `--fail-on fix-now` |
-| Scan | [01a27ec3-d3ef-7777-8a03-d34680d6dcb3](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27ec3-d3ef-7777-8a03-d34680d6dcb3) (success) |
-| Commit | fc90ad2461c3a18f9575edaa0574f0e429f1190e |
+| Scan | [01a27ed7-9591-7576-8f45-14623a3c5efc](https://analyzer.exein.live/objects/2002bc44-f486-11f1-bfd6-b74089e8e4aa/scans/01a27ed7-9591-7576-8f45-14623a3c5efc) (success) |
+| Commit | eac1364c10b4fd961804e4437d144316c611d1db |
 | Label | e3rc2-stage-pr |
 | Fix-now CVEs | 0 |
 | Blocking CVEs at fail-on fix-now | 0 |
 
 ## CVE counts
 
-Classification settled, checked at 2026-12-16T12:13:11.855114Z.
+Classification settled, checked at 2026-12-16T12:35:08.714373Z.
 
 | Severity | All | Reachable | Unreachable | Unresolved |
 |---|---:|---:|---:|---:|
@@ -24,6 +24,6 @@ Classification settled, checked at 2026-12-16T12:13:11.855114Z.
 
 ## Files
 
-- SBOM: 01a27ec3-d3ef-7777-8a03-d34680d6dcb3-sbom.json
-- VEX: 01a27ec3-d3ef-7777-8a03-d34680d6dcb3-vex.json
-- PDF report: 01a27ec3-d3ef-7777-8a03-d34680d6dcb3-report.pdf
+- SBOM: 01a27ed7-9591-7576-8f45-14623a3c5efc-sbom.json
+- VEX: 01a27ed7-9591-7576-8f45-14623a3c5efc-vex.json
+- PDF report: 01a27ed7-9591-7576-8f45-14623a3c5efc-report.pdf
